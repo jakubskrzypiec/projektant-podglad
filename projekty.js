@@ -314,6 +314,51 @@ const projects = [
       "bordowa łazienka z ryflowanym szkłem",
       "umywalka i podwieszana miska na tle szachownicy"
     ]
+  },
+  {
+    "title": "Mieszkanie w kolorach",
+    "category": "PROJEKT WNĘTRZA",
+    "description": "Aranżacja opiera się na salonie z aneksem, który ozdobił zaprojektowany mural. Kolory przywodzą na myśl górskie zachody słońca i kwiaty ze szlaków. Nie zabrakło również miejsca na gramofon czy ściankę wspinaczkową, a to wszystko na 60 metrach kwadratowych!",
+    "folder": "14_Mieszkanie-w-kolorach",
+    "cover": "14_Mieszkanie-w-kolorach_00_GLOWNE.jpg",
+    "images": [
+      "14_Mieszkanie-w-kolorach_00_GLOWNE.jpg",
+      "14_Mieszkanie-w-kolorach_01.jpg",
+      "14_Mieszkanie-w-kolorach_02.jpg",
+      "14_Mieszkanie-w-kolorach_03.jpg",
+      "14_Mieszkanie-w-kolorach_04.jpg",
+      "14_Mieszkanie-w-kolorach_05.jpg",
+      "14_Mieszkanie-w-kolorach_06.jpg",
+      "14_Mieszkanie-w-kolorach_07.jpg",
+      "14_Mieszkanie-w-kolorach_08.jpg",
+      "14_Mieszkanie-w-kolorach_09.jpg",
+      "14_Mieszkanie-w-kolorach_10.jpg",
+      "14_Mieszkanie-w-kolorach_11.jpg",
+      "14_Mieszkanie-w-kolorach_12.jpg",
+      "14_Mieszkanie-w-kolorach_13.jpg",
+      "14_Mieszkanie-w-kolorach_14.jpg",
+      "14_Mieszkanie-w-kolorach_15.jpg",
+      "14_Mieszkanie-w-kolorach_16.jpg"
+    ],
+    "alts": [
+      "salon z muralem przedstawiającym góry",
+      "jadalnia przy muralu z zachodem słońca",
+      "salon z telewizorem i aneksem kuchennym",
+      "salon otwarty na kuchnię",
+      "gramofon na tle drewnianych lameli",
+      "kuchnia z żółtym sufitem",
+      "aneks kuchenny w zabudowie",
+      "pokój ze ścianką wspinaczkową i sofą",
+      "miejsce do pracy przy ściance wspinaczkowej",
+      "sypialnia z żółtym półkolem nad łóżkiem",
+      "sypialnia z szafą w zabudowie",
+      "łóżko z podświetloną półką",
+      "łazienka z kamienną ścianą i umywalką",
+      "prysznic w szarym kamieniu",
+      "przedpokój z widokiem na kuchnię",
+      "przedpokój z drewnianymi drzwiami",
+      "przedpokój z szafą"
+    ]
   }
 ];
 
