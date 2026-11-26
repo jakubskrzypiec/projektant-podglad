@@ -205,31 +205,6 @@ const projects = [
     ]
   },
   {
-    "title": "Apartament glamour",
-    "category": "PROJEKT WNĘTRZA",
-    "description": "Jasny apartament glamour bazuje na kremach, pudrowym różu i delikatnych złotych detalach. Duży roślinny motyw na ścianie staje się dekoracyjnym tłem dla miękkiej strefy wypoczynkowej, a zaokrąglone zabudowy łagodzą geometrię wnętrza. Całość jest lekka, elegancka i celowo pozbawiona ciężkich kontrastów.",
-    "folder": "08_Apartament-glamour",
-    "cover": "08_Apartament-glamour_00_GLOWNE.jpg",
-    "images": [
-      "08_Apartament-glamour_00_GLOWNE.jpg",
-      "08_Apartament-glamour_01.jpg",
-      "08_Apartament-glamour_02.jpg",
-      "08_Apartament-glamour_03.jpg",
-      "08_Apartament-glamour_04.jpg",
-      "08_Apartament-glamour_05.jpg",
-      "08_Apartament-glamour_06.jpg"
-    ],
-    "alts": [
-      "jasny salon z różowym fotelem",
-      "salon z roślinną tapetą",
-      "salon i kuchnia w jasnej kolorystyce",
-      "strefa dzienna od strony telewizora",
-      "zaokrąglona zabudowa",
-      "przejście przy jasnej kuchni",
-      "jasna zabudowa meblowa"
-    ]
-  },
-  {
     "title": "Mieszkanie z jodełką",
     "category": "PROJEKT WNĘTRZA",
     "description": "Wnętrze opiera się na ciepłej, eleganckiej bazie z drewnianą podłogą układaną w jodełkę. Beże i złamane biele zestawiono z czarnymi liniami oświetlenia oraz pojedynczymi, głębszymi akcentami kolorystycznymi. Proste zabudowy, marmurowe powierzchnie i oszczędne detale tworzą spokojną, dopracowaną przestrzeń.",
