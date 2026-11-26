@@ -149,32 +149,28 @@ const projects = [
     ]
   },
   {
-    "title": "Loft ceglany",
+    "title": "Kamienica loft",
     "category": "PROJEKT WNĘTRZA",
     "description": "Loft łączy odsłoniętą konstrukcję dachu, cegłę i surowe struktury z miękkimi, naturalnymi kolorami. Drewniane belki i podłogi ocieplają przestrzeń, a proste meble oraz rzeźbiarskie oświetlenie nadają jej współczesny charakter. Poszczególne pomieszczenia różnią się nastrojem, ale zachowują wspólną, lekko industrialną bazę.",
-    "folder": "06_Loft-ceglany",
-    "cover": "06_Loft-ceglany_00_GLOWNE.jpg",
+    "folder": "06_Kamienica-loft",
+    "cover": "06_Kamienica-loft_00_GLOWNE.jpg",
     "images": [
-      "06_Loft-ceglany_00_GLOWNE.jpg",
-      "06_Loft-ceglany_01.jpg",
-      "06_Loft-ceglany_02.jpg",
-      "06_Loft-ceglany_03.jpg",
-      "06_Loft-ceglany_04.jpg",
-      "06_Loft-ceglany_05.jpg",
-      "06_Loft-ceglany_06.jpg",
-      "06_Loft-ceglany_07.jpg",
-      "06_Loft-ceglany_08.jpg"
+      "06_Kamienica-loft_00_GLOWNE.jpg",
+      "06_Kamienica-loft_01.jpg",
+      "06_Kamienica-loft_02.jpg",
+      "06_Kamienica-loft_03.jpg",
+      "06_Kamienica-loft_04.jpg",
+      "06_Kamienica-loft_05.jpg",
+      "06_Kamienica-loft_06.jpg"
     ],
     "alts": [
-      "salon pod odsłoniętymi belkami",
-      "kuchnia otwarta na salon",
-      "jadalnia przy kamiennej ścianie",
-      "jadalnia z ceglaną ścianą",
-      "salon z miękką sofą",
-      "sypialnia z ceglaną ścianą",
-      "pokój z miejscem do pracy",
-      "jasna kuchnia z wyspą",
-      "łazienka pod skosem"
+      "salon z kuchnią i stołem przy przetartej ścianie",
+      "salon z telewizorem i strefą jadalni",
+      "miejsce do pracy przy granatowym regale",
+      "korytarz z kamienicznymi drzwiami",
+      "kuchnia z wyspą pod drewnianymi belkami",
+      "jadalnia przy ceglanej ścianie",
+      "salon z narożną sofą"
     ]
   },
   {
@@ -224,7 +220,101 @@ const projects = [
       "łazienka z marmurową okładziną",
       "korytarz z podłogą w jodełkę"
     ]
+  },,
+  {
+    "title": "Mieszkanie z niuansem",
+    "category": "PROJEKT WNĘTRZA",
+    "description": "Spokojną i jasną przestrzeń wzbogaciły tutaj akcenty kolorystyczne. Przygaszony niebieski i zieleń wprowadziły do tego mieszkania nuty spokoju i wytchnienia. Beż jako podstawowy odcień zapewnia maksymalną uniwersalność aranżacji, pozwalając wykazać się dodatkom.",
+    "folder": "10_Mieszkanie-z-niuansem",
+    "cover": "10_Mieszkanie-z-niuansem_00_GLOWNE.jpg",
+    "images": [
+      "10_Mieszkanie-z-niuansem_00_GLOWNE.jpg",
+      "10_Mieszkanie-z-niuansem_01.jpg",
+      "10_Mieszkanie-z-niuansem_02.jpg",
+      "10_Mieszkanie-z-niuansem_03.jpg",
+      "10_Mieszkanie-z-niuansem_04.jpg"
+    ],
+    "alts": [
+      "jasny salon z niebieskim fotelem",
+      "salon otwarty na kuchnię",
+      "salon z telewizorem i fotelem",
+      "kuchnia z zieloną zabudową",
+      "sypialnia z fotelem przy oknie"
+    ]
   },
+  {
+    "title": "Mieszkanie z szałwią",
+    "category": "PROJEKT WNĘTRZA",
+    "description": "Szałwiowa zieleń na sufitach spina całe mieszkanie w jedną, spokojną całość. Paski na ścianach, drewniana jodełka i terakotowe krzesła wokół okrągłego stołu nadają wnętrzu domowy, lekko retro charakter, a pianino staje się centralnym punktem salonu. Zabudowy na całą wysokość i przemyślane schowki w przedpokoju, kuchni i łazience pozwalają zachować porządek na niewielkim metrażu.",
+    "folder": "11_Mieszkanie-z-szalwia",
+    "cover": "11_Mieszkanie-z-szalwia_00_GLOWNE.jpg",
+    "images": [
+      "11_Mieszkanie-z-szalwia_00_GLOWNE.jpg",
+      "11_Mieszkanie-z-szalwia_01.jpg",
+      "11_Mieszkanie-z-szalwia_02.jpg",
+      "11_Mieszkanie-z-szalwia_03.jpg",
+      "11_Mieszkanie-z-szalwia_04.jpg",
+      "11_Mieszkanie-z-szalwia_05.jpg",
+      "11_Mieszkanie-z-szalwia_06.jpg",
+      "11_Mieszkanie-z-szalwia_07.jpg",
+      "11_Mieszkanie-z-szalwia_08.jpg",
+      "11_Mieszkanie-z-szalwia_09.jpg",
+      "11_Mieszkanie-z-szalwia_10.jpg",
+      "11_Mieszkanie-z-szalwia_11.jpg",
+      "11_Mieszkanie-z-szalwia_12.jpg"
+    ],
+    "alts": [
+      "salon z pianinem i okrągłym stołem",
+      "salon z sofą i strefą jadalni",
+      "kuchnia z szałwiową zabudową",
+      "kuchnia z widokiem na przedpokój",
+      "pokój z łóżkiem i paskami na ścianie",
+      "pokój z jasną zabudową",
+      "gabinet z półkami przy oknie",
+      "gabinet z miejscem do pracy",
+      "przedpokój z szałwiowymi szafkami",
+      "przedpokój z szafą przesuwną",
+      "łazienka z pralką w zabudowie",
+      "łazienka z prysznicem",
+      "prysznic z szałwiowymi płytkami"
+    ]
+  },
+  {
+    "title": "Łazienka w beżach",
+    "category": "PROJEKT WNĘTRZA",
+    "description": "Łazienka utrzymana w ciepłych beżach, w której główną rolę gra kamień o wyrazistym, marmurkowym rysunku. Prysznic za cienką taflą szkła, podwieszana miska i wolnostojąca umywalka w formie kolumny podkreślają minimalistyczny charakter wnętrza, a podświetlone wnęki dodają mu miękkości. Całość jest jasna, spokojna i ponadczasowa.",
+    "folder": "12_Lazienka-w-bezach",
+    "cover": "12_Lazienka-w-bezach_00_GLOWNE.jpg",
+    "images": [
+      "12_Lazienka-w-bezach_00_GLOWNE.jpg",
+      "12_Lazienka-w-bezach_01.jpg",
+      "12_Lazienka-w-bezach_02.jpg",
+      "12_Lazienka-w-bezach_03.jpg"
+    ],
+    "alts": [
+      "łazienka w beżowym kamieniu z prysznicem",
+      "wolnostojąca umywalka i podwieszana miska",
+      "prysznic za szklaną ścianką",
+      "rzut łazienki w widoku 3D"
+    ]
+  },
+  {
+    "title": "Łazienka rosso",
+    "category": "PROJEKT WNĘTRZA",
+    "description": "Odważna łazienka w głębokich odcieniach wina, w której bordowe ściany i zabudowy zestawiono z czerwonym marmurem i szachownicą na podłodze. Ryflowane szkło, złote detale i ciepło podświetlona wnęka prysznicowa budują elegancki, niemal hotelowy klimat. To wnętrze z charakterem, które pokazuje, że nawet niewielka przestrzeń może mieć wyrazistą osobowość.",
+    "folder": "13_Lazienka-rosso",
+    "cover": "13_Lazienka-rosso_00_GLOWNE.jpg",
+    "images": [
+      "13_Lazienka-rosso_00_GLOWNE.jpg",
+      "13_Lazienka-rosso_01.jpg",
+      "13_Lazienka-rosso_02.jpg"
+    ],
+    "alts": [
+      "prysznic z wnęką z czerwonego marmuru",
+      "bordowa łazienka z ryflowanym szkłem",
+      "umywalka i podwieszana miska na tle szachownicy"
+    ]
+  }
 ];
 
 const projectsGrid = document.querySelector("[data-projects-grid]");
