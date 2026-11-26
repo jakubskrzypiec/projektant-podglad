@@ -9978,3 +9978,16 @@ body,
     background: var(--navy);
   }
 }
+
+/* 8) Formularz — informacja w trakcie dlugiej wysylki (26.11). Wyglad jak
+   komunikat bledu (.form-error), ale spokojniejszy: granatowa ramka. */
+.form-sending {
+  margin: 16px 0 0;
+  padding: 14px 18px;
+  border: 1px solid rgba(37, 61, 107, .25);
+  border-radius: 18px 18px 4px 18px;
+  background: rgba(37, 61, 107, .05);
+  color: var(--navy-dark);
+  font-size: 15px;
+  line-height: 1.5;
+}

@@ -1629,18 +1629,52 @@ document.querySelectorAll(".contact-form").forEach(formularz => {
     dane.delete("_next"); /* przy wysylce w tle nie ma dokad wracac */
 
     formularz.querySelector("[data-blad-wysylki]")?.remove();
-    if (przycisk) przycisk.disabled = true;
+    formularz.querySelector("[data-wysylanie-info]")?.remove();
+
+    /* Uwaga klientow 26.11: "bardzo dlugo czeka sie na komunikat po
+       kliknieciu wyslij, wyglada jakby formularz nie dzialal". FormSubmit
+       odpowiada dopiero po wyslaniu maila (czesto kilka-kilkanascie
+       sekund). Od razu pokazujemy "Wysylanie...", po 6 s informacje, ze
+       trwa to dluzej, a po 30 s bez odpowiedzi - komunikat bledu. */
+    const tekstPrzycisku = przycisk ? przycisk.textContent : "";
+    if (przycisk) {
+      przycisk.disabled = true;
+      przycisk.textContent = "Wysyłanie…";
+      przycisk.setAttribute("aria-busy", "true");
+    }
+    const info = document.createElement("p");
+    info.className = "form-sending";
+    info.setAttribute("data-wysylanie-info", "");
+    info.setAttribute("role", "status");
+    const czasInfo = window.setTimeout(() => {
+      info.textContent = "Wysyłanie trwa chwilę dłużej — wiadomość jest w drodze, nie zamykaj strony.";
+      formularz.append(info);
+    }, 6000);
+    const przerwij = new AbortController();
+    const czasLimit = window.setTimeout(() => przerwij.abort(), 30000);
+    const przywroc = () => {
+      window.clearTimeout(czasInfo);
+      window.clearTimeout(czasLimit);
+      info.remove();
+      if (przycisk) {
+        przycisk.disabled = false;
+        przycisk.textContent = tekstPrzycisku;
+        przycisk.removeAttribute("aria-busy");
+      }
+    };
 
     try {
       const odpowiedz = await fetch(adres, {
         method: "POST",
         body: dane,
-        headers: { Accept: "application/json" }
+        headers: { Accept: "application/json" },
+        signal: przerwij.signal
       });
       if (!odpowiedz.ok) throw new Error(odpowiedz.status);
+      przywroc();
       pokazPodziekowanie();
     } catch (_) {
-      if (przycisk) przycisk.disabled = false;
+      przywroc();
       pokazBlad("Nie udało się wysłać wiadomości. Spróbuj ponownie lub napisz na tooniprojektuja@gmail.com.");
     }
   });
