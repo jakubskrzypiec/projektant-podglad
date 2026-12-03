@@ -648,10 +648,20 @@ const sliderSpeed = 30; // px / second
 const originals = () => [...(track?.querySelectorAll("[data-project-card]:not([data-clone])") || [])];
 const clearClones = () => track?.querySelectorAll("[data-clone]").forEach(clone => clone.remove());
 
+/* Uwaga klientow 28.11: "Mieszkanie w kolorach nagle znika" przy lewej
+   krawedzi karuzeli. Kopie kart byly tylko ZA oryginalami, wiec petla byla
+   bezszwowa tylko od pierwszej karty w prawo: tuz przed koncem petli pod
+   lewym wygaszeniem bylo widac ostatnia karte zestawu, a po skoku na
+   poczatek w tym miejscu byl pusty margines tasmy. Teraz kopia zestawu
+   stoi tez PRZED oryginalami, a wszystkie polozenia tasmy sa przesuniete
+   o szerokosc tej kopii (sliderBase) — z obu stron zawsze sa karty.
+   sliderOffset nadal oznacza polozenie w zestawie (0 = pierwsza karta). */
+let sliderBase = 0;
+
 const setTrackPosition = (value, animate = false) => {
   if (!track) return;
   track.style.transition = animate ? "transform .72s cubic-bezier(.2,.72,.2,1)" : "none";
-  track.style.transform = `translate3d(${-value}px,0,0)`;
+  track.style.transform = `translate3d(${-(sliderBase + value)}px,0,0)`;
 };
 
 const readRenderedSliderOffset = () => {
@@ -659,10 +669,10 @@ const readRenderedSliderOffset = () => {
   const transform = getComputedStyle(track).transform;
   if (!transform || transform === "none") return sliderOffset;
   try {
-    return Math.max(0, -(new DOMMatrixReadOnly(transform).m41));
+    return -(new DOMMatrixReadOnly(transform).m41) - sliderBase;
   } catch (_) {
     const values = transform.match(/-?\d*\.?\d+/g)?.map(Number) || [];
-    return Math.max(0, -(values.length === 6 ? values[4] : values[12] || 0));
+    return -(values.length === 6 ? values[4] : values[12] || 0) - sliderBase;
   }
 };
 
@@ -677,6 +687,9 @@ const measureSlider = () => {
   const first = cards[0];
   const last = cards[cards.length - 1];
   sliderSetWidth = last.offsetLeft + last.offsetWidth - first.offsetLeft + gap;
+  /* Szerokosc kopii stojacej przed oryginalami (0, gdy jej nie ma). */
+  const pierwszaNaTasmie = track.querySelector("[data-project-card]");
+  sliderBase = pierwszaNaTasmie && pierwszaNaTasmie !== first ? first.offsetLeft - pierwszaNaTasmie.offsetLeft : 0;
 };
 
 const normalizeSlider = () => {
@@ -709,8 +722,8 @@ const startAutoplay = () => {
      niewidoczny (ok. 0,06 px na calej dlugosci tasmy). */
   sliderAnim = track.animate(
     [
-      { transform: "translate3d(0px,0,0) rotate(0.001deg)" },
-      { transform: `translate3d(${-sliderSetWidth}px,0,0) rotate(0.001deg)` }
+      { transform: `translate3d(${-sliderBase}px,0,0) rotate(0.001deg)` },
+      { transform: `translate3d(${-(sliderBase + sliderSetWidth)}px,0,0) rotate(0.001deg)` }
     ],
     { duration: (sliderSetWidth / sliderSpeed) * 1000, iterations: Infinity, easing: "linear" }
   );
@@ -736,6 +749,7 @@ const setupSlider = () => {
   window.clearTimeout(sliderFinishTimer);
   sliderMotionId += 1;
   clearClones();
+  sliderBase = 0;
   track.style.transition = "none";
   track.style.transform = "none";
   sliderOffset = 0;
@@ -743,13 +757,21 @@ const setupSlider = () => {
 
   if (!shouldDesktop) return;
 
-  /* Duplicate the complete set once, giving the transform a seamless loop. */
-  originals().forEach(card => {
+  /* Kopia zestawu przed oryginalami i za nimi (patrz sliderBase): petla
+     jest bezszwowa z obu stron. */
+  const zestaw = originals();
+  const kopia = () => zestaw.map(card => {
     const clone = card.cloneNode(true);
     clone.dataset.clone = "true";
     clone.setAttribute("aria-hidden", "true");
-    track.append(clone);
+    return clone;
   });
+  zestaw[0].before(...kopia());
+  track.append(...kopia());
+
+  /* Od razu na wlasciwe miejsce, zeby nie mignely karty z kopii. */
+  measureSlider();
+  setTrackPosition(0);
 
   requestAnimationFrame(() => {
     measureSlider();
