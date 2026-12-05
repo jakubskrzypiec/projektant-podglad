@@ -42,8 +42,8 @@
 
 .offer-consult__head h2 {
   margin: 0;
-  font-size: clamp(48px, 4.7vw, 76px) !important;
-  line-height: .98 !important;
+  font-size: clamp(48px, 4.7vw, 76px);
+  line-height: .98;
 }
 
 .offer-consult__intro {
@@ -213,24 +213,18 @@
   border-bottom: 1px solid var(--line);
   color: var(--navy-dark);
   font-family: var(--body);
-  font-size: 15px;
   font-weight: 400;
-  line-height: 1.5;
 }
 
 .offer-matrix__table tbody td {
   padding: 15px 22px;
   border-bottom: 1px solid var(--line);
-  text-align: center;
 }
 
 .offer-matrix__group th {
   padding: 34px 0 12px !important;
   border-bottom: 0 !important;
   color: var(--gold) !important;
-  font-family: var(--body) !important;
-  font-size: 11px !important;
-  font-weight: 700 !important;
   letter-spacing: .18em;
   text-transform: uppercase;
 }
@@ -385,7 +379,7 @@
     gap: 18px;
     padding: 9px 0;
     border-bottom: 0;
-    background: none !important;
+    background: none;
     text-align: right;
   }
 
@@ -481,11 +475,9 @@
 /* Nagłówek kolumny jest przyciskiem rozwijającym opis pakietu. */
 .offer-matrix__pack {
   width: 100%;
-  display: block;
   padding: 0;
   border: 0;
   background: transparent;
-  text-align: left;
   cursor: pointer;
 }
 
@@ -501,9 +493,6 @@
 
 .offer-matrix__more {
   margin-top: 14px;
-  display: inline-flex;
-  align-items: center;
-  gap: 9px;
   color: var(--gold);
   font-family: var(--display);
   font-size: 13px;
@@ -512,25 +501,14 @@
 }
 
 .offer-matrix__more i {
-  display: grid;
-  place-items: center;
-  width: 20px;
-  height: 20px;
-  border-radius: 50%;
   border: 1px solid rgba(40, 61, 104, .32);
   color: var(--navy);
   font-family: var(--body);
-  font-size: 13px;
   font-style: normal;
   line-height: 1;
   transition: transform .3s ease, background .3s ease, color .3s ease;
 }
 
-.offer-matrix__pack.is-open .offer-matrix__more i {
-  transform: rotate(45deg);
-  background: var(--navy);
-  color: #fff;
-}
 
 /* Opis pakietu rozwija się NAD tabelą. */
 .offer-matrix__panels {
@@ -618,13 +596,12 @@
 
 .offer-extra__list {
   display: grid;
-  gap: 12px;
 }
 
 .extra-service {
   border: 1px solid var(--line);
   border-radius: 38px 38px 4px 38px;
-  background: var(--paper) !important;
+  background: var(--paper);
   overflow: hidden;
 }
 
@@ -663,9 +640,7 @@
   color: var(--navy-dark);
   font-size: 17px;
   line-height: 1.62;
-  text-align: justify;
   text-wrap: pretty;
-  hyphens: auto;
 }
 
 .extra-service__body-inner b {
@@ -710,9 +685,6 @@
 }
 
 /* Znaczki „+" w kształcie łezki, zgodnie z językiem graficznym reszty serwisu. */
-.offer-matrix__more i {
-  border-radius: 999px 999px 4px 999px;
-}
 
 /* Poprawki klienta: równa skala pisma, wyraźniejsze wartości i Q&A. */
 .offer-matrix__table tbody th[scope="row"],
@@ -733,18 +705,13 @@
 .offer-matrix__table .of-yes { font-size: 27px; }
 .offer-matrix__table .of-val { font-size: 29px; }
 .offer-matrix__pack.is-open .offer-matrix__more i {
-  border-radius: 50% !important;
-  transform: none;
+  border-radius: 50%;
 }
-.offer-matrix__pack.is-open .offer-matrix__more i::before { content: "↑"; }
 .offer-matrix__pack.is-open .offer-matrix__more i { font-size: 0; }
 .offer-matrix__pack.is-open .offer-matrix__more i::before { font-size: 15px; }
 .offer-matrix__note, .offer-matrix__help p { max-width: 720px; }
 .offer-matrix__pdf {
-  margin-top: 30px;
-  padding: 18px 24px;
   border: 1px solid var(--navy);
-  border-radius: 28px 28px 4px 28px;
   background: var(--paper);
   color: var(--navy);
   font: 18px var(--display);
@@ -763,7 +730,7 @@
   align-items: center;
   text-align: center;
 }
-.offer-matrix__table tbody td { text-align: center; vertical-align: middle; }
+.offer-matrix__table tbody td {  vertical-align: middle; }
 .offer-matrix__table tbody td .of-yes,
 .offer-matrix__table tbody td .of-no,
 .offer-matrix__table tbody td .of-val { display: inline-block; text-align: center; }
@@ -777,7 +744,6 @@
   height: 24px;
   border-radius: 50%;
   font-size: 0;
-  transform: none;
 }
 .offer-matrix__more i::after {
   content: "";
@@ -793,26 +759,16 @@
 
 /* Usługi jako kafle harmonijki, bez pytań pod nazwami. */
 .offer-extra__list {
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: 0;
   border-top: 1px solid var(--line);
   border-left: 1px solid var(--line);
 }
 .offer-extra__list .extra-service {
   min-width: 0;
-  border: 0;
   border-right: 1px solid var(--line);
   border-bottom: 1px solid var(--line);
-  border-radius: 0;
 }
 .offer-extra__list .extra-service > summary {
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
   align-content: center;
-  min-height: 136px;
-}
-@media (max-width: 700px) {
-  .offer-extra__list { grid-template-columns: 1fr; }
 }
 
 /* Otwarta usługa nie rozciąga sąsiedniego, nadal zamkniętego kafla. */
@@ -831,12 +787,10 @@
   height: 14px;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.5;
   stroke-linecap: round;
   stroke-linejoin: round;
   transition: transform .3s ease;
 }
-.offer-matrix__pack.is-open .offer-matrix__more i svg { transform: rotate(180deg); }
 
 /* Wartości w tabeli są optycznie na osi nagłówków pakietów. */
 .offer-matrix__table tbody td { padding-inline: 0; text-align: center; }
@@ -862,7 +816,6 @@
 .offer-extra__list .extra-service > summary {
   min-height: 126px;
   padding: 24px 30px;
-  grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
   gap: 16px;
 }
@@ -943,7 +896,6 @@
 .offer-matrix__pdf {
   display: inline-flex;
   align-items: center;
-  gap: 14px;
 }
 
 .offer-matrix__pdf svg {
@@ -1106,7 +1058,7 @@
      zakladek (opis pakietu jest w srodku zakladki). */
   .offer-matrix__scroll,
   .offer-matrix__panels {
-    display: none !important;
+    display: none;
   }
 
   .offer-mobile__hint {
@@ -1309,7 +1261,7 @@
 /* "Rozwin opis": firmowa strzalka (ta sama co w przyciskach strony)
    zamiast daszka. Zamkniety opis — strzalka w dol, otwarty — w gore. */
 .offer-matrix__more i svg {
-  stroke-width: 2 !important;
+  stroke-width: 2;
   transform: rotate(90deg);
 }
 

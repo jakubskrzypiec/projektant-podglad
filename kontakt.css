@@ -75,7 +75,7 @@ body.subpage .map-section {
    Reguły w style.css są zawężone do `.home`, więc na podstronie wracały
    wpisane w kod <br> i inny limit szerokości — stąd sześć linii zamiast czterech. */
 body.subpage .contact__page--left h2 {
-  max-width: 14.2ch !important;
+  max-width: 14.2ch;
   min-height: 5.2em;
 }
 
@@ -85,7 +85,7 @@ body.subpage .contact__page--left h2 br {
 
 @media (max-width: 820px) {
   body.subpage .contact__page--left h2 {
-    max-width: 13.5ch !important;
+    max-width: 13.5ch;
     min-height: 4.7em;
   }
 }

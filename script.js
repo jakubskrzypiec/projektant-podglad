@@ -1,48 +1,6 @@
 const body = document.body;
 const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-/* TRYB DIAGNOSTYCZNY — tylko z ?diag=1 w adresie, dla zwyklych gosci
-   nic sie nie zmienia. Pokazuje na ekranie telefonu, co sie naprawde
-   dzieje (wersja plikow, ruch karuzeli, bledy skryptu, fokus/zdarzenia
-   przy zgodzie), bo czesci zachowan iPhone'a nie da sie odtworzyc poza nim. */
-const diag = (() => {
-  if (!/[?&]diag=1/.test(location.search)) return () => {};
-  const pudlo = document.createElement("pre");
-  pudlo.style.cssText = "position:fixed;left:6px;right:6px;bottom:6px;z-index:99999;margin:0;padding:8px;max-height:42vh;overflow:auto;background:rgba(0,0,0,.82);color:#9f9;font:11px/1.35 monospace;white-space:pre-wrap;border-radius:8px;pointer-events:none";
-  const linie = [];
-  const pisz = tekst => {
-    linie.push(`${(performance.now() / 1000).toFixed(1)}s ${tekst}`);
-    if (linie.length > 40) linie.shift();
-    pudlo.textContent = linie.join("\n");
-  };
-  const wersja = document.querySelector('script[src*="script.js"]')?.getAttribute("src") || "?";
-  const css = document.querySelector('link[href*="style.css"]')?.getAttribute("href") || "?";
-  const start = () => {
-    document.body.append(pudlo);
-    pisz(`${wersja} | ${css} | ${innerWidth}x${innerHeight} | rm=${reduceMotion}`);
-    pisz(navigator.userAgent.slice(0, 120));
-  };
-  if (document.body) start(); else document.addEventListener("DOMContentLoaded", start);
-  window.addEventListener("error", e => pisz(`BLAD: ${e.message} @${e.lineno}`));
-  window.addEventListener("unhandledrejection", e => pisz(`BLAD promise: ${e.reason}`));
-  /* Przez 2 s po dotknieciu zgody: kazda animacja/przejscie CSS, fokus
-     i "najechanie" (iPhone emuluje mysz przy dotyku) — z nazwa elementu. */
-  let sledzDo = 0;
-  const nazwa = el => el && el.tagName ? `${el.tagName.toLowerCase()}${el.className && typeof el.className === "string" ? "." + el.className.trim().split(/\s+/).join(".") : ""}` : "?";
-  document.addEventListener("touchstart", e => {
-    if (e.target.closest?.(".contact-form")) { sledzDo = performance.now() + 2000; pisz(`dotyk: ${nazwa(e.target)}`); }
-  }, { capture: true, passive: true });
-  const jesliSledzimy = f => e => { if (performance.now() < sledzDo) f(e); };
-  document.addEventListener("transitionrun", jesliSledzimy(e => pisz(`przejscie: ${nazwa(e.target)}${e.pseudoElement || ""} ${e.propertyName}`)), true);
-  document.addEventListener("animationstart", jesliSledzimy(e => pisz(`animacja: ${nazwa(e.target)} ${e.animationName}`)), true);
-  document.addEventListener("focusin", jesliSledzimy(e => pisz(`fokus: ${nazwa(e.target)}`)), true);
-  document.addEventListener("mouseover", jesliSledzimy(e => pisz(`najechanie: ${nazwa(e.target)}`)), true);
-  /* Zmiana widocznej wysokosci = iPhone pokazal/schowal pasek systemowy. */
-  window.visualViewport?.addEventListener("resize", () =>
-    pisz(`ekran: widoczna wysokosc ${Math.round(window.visualViewport.height)} (okno ${innerHeight})`));
-  return pisz;
-})();
-
 /* Header and navigation */
 const header = document.querySelector("[data-header]");
 const updateHeader = () => {
@@ -51,28 +9,12 @@ const updateHeader = () => {
 updateHeader();
 window.addEventListener("scroll", updateHeader, { passive: true });
 
-/* ============================================================
-   PRZEWIJANIE — jedno miejsce dla calej strony.
-
-   Wczesniej pozycja strony byla ruszana przez cztery niezalezne
-   mechanizmy naraz: globalne scroll-behavior: smooth, petle
-   trzymajWMiejscu, scrollIntoView w pakietach i w ofercie oraz
-   przywracanie pozycji po zamknieciu galerii. Kazdy z nich mial
-   wlasny czas trwania, wiec potrafily przesuwac strone jednoczesnie
-   w dwie strony, a kolejne klikniecia dokladaly nowe petle. Stad
-   "losowe przeskoki" i zjezdzanie strony po kilku klknieciach.
-   Teraz wszystko przechodzi przez te trzy funkcje.
-   ============================================================ */
+/* PRZEWIJANIE — wszystkie zmiany pozycji strony przechodza przez ponizsze funkcje. */
 
 /* Realna wysokosc przyklejonego naglowka — cel przewijania ma sie o nia oprzec. */
 const wysokoscNaglowka = () => header?.getBoundingClientRect().height || 68;
 
-/* Wykonaj skok bez animacji przegladarki.
-
-   Nie ruszamy tu stylu inline documentElement.scrollBehavior, bo poprzednia
-   wersja przy dwoch rownoleglych wywolaniach zapisywala "auto" na stale
-   i plynne przewijanie kotwic gaslo do konca sesji. Licznik + atrybut
-   w HTML jest odporny na zagniezdzenie. */
+/* Skok bez animacji przegladarki; licznik + atrybut w HTML jest odporny na zagniezdzone wywolania. */
 let glebokoscBlokadyPlynnosci = 0;
 const bezPlynnego = akcja => {
   const korzen = document.documentElement;
@@ -152,28 +94,8 @@ const trzymajWMiejscu = (element, czas = 320) => {
   klatka = requestAnimationFrame(krok);
 };
 
-/* TELEFON — otwieranie kafli (etapy, FAQ, dodatkowe uslugi) bez skakania.
-   Uwaga klienta 12.11 + test na iPhonie 14 w Safari: "klikam i rzuca
-   gora-dol".
-
-   Poprzednia wersja (16.11 rano) w kazdej klatce animacji korygowala
-   przewiniecie (scrollBy) i na ten czas wylaczala globalne
-   scroll-behavior: smooth atrybutem na <html>. Chrome stosuje taki atrybut
-   od razu, ale Safari NIE przelicza stylu przed scrollBy — kazda korekta
-   startowala wiec jako osobna PLYNNA animacja, kilkadziesiat na sekunde,
-   ktore sie scigaly. Stad "gora-dol". W emulacji (Chrome) niewidoczne.
-
-   Teraz nie ma zadnych korekt w petli. Przy otwieraniu na telefonie:
-   1. poprzednio otwarty kafel zwijamy NATYCHMIAST (bez animacji),
-   2. w tej samej chwili — zanim telefon narysuje klatke — jednym
-      natychmiastowym przewinieciem oddajemy dokladnie tyle, o ile kafel
-      nad kliknietym sie skrocil; klikniety kafel zostaje pod palcem,
-   3. klikniety kafel rozwija sie juz z animacja — rosnie W DOL, wiec nic
-      nad nim sie nie rusza,
-   4. jedno natywne, plynne przewiniecie przegladarki doprowadza go pod
-      naglowek. Cel jest staly (nic nad kaflem juz sie nie zmienia), wiec
-      nie ma sie z czym scigac.
-   Komputer bez zmian. */
+/* TELEFON — otwieranie kafli (etapy, FAQ, uslugi) bez skakania: poprzedni kafel zwijamy od razu,
+   przewiniecie oddaje dokladnie tyle, o ile sie skrocil, a klikniety rozwija sie w dol. Komputer bez zmian. */
 const naTelefonie = () => window.matchMedia("(max-width: 820px)").matches;
 
 /* Natychmiastowe przewiniecie, odporne na globalne scroll-behavior: smooth
@@ -197,19 +119,8 @@ const zmienBezPrzesuniecia = (element, zmiana) => {
   if (Math.abs(po - przed) > 0.5) przewinNatychmiast(window.scrollY + (po - przed));
 };
 
-/* Plynne przewiniecie elementu pod naglowek — prowadzone przez skrypt,
-   w tym samym tempie i z ta sama krzywa co rozwijanie kafla.
-
-   Uwaga 17.11 (iPhone): "rozwija sie nierowno, idzie w dol i potem skacze
-   do gory". Wczesniej rozwijanie (0,55 s) i natywne plynne przewiniecie
-   przegladarki (w Safari krotsze, inna krzywa) szly kazde swoim tempem.
-   Teraz to jeden ruch: przez caly czas animacji ustawiamy przewiniecie
-   klatka po klatce. Globalne scroll-behavior: smooth wylaczamy RAZ na
-   czas ruchu (styl inline + wymuszone przeliczenie), a nie w kazdej
-   klatce — dokladnie to w poprzedniej wersji Safari ignorowal i kazda
-   klatka startowala osobna plynna animacje. Cel liczony jest raz: elementy
-   nad kafelkiem nie zmieniaja juz wysokosci (zwiniete od razu, patrz
-   zmienBezPrzesuniecia). Dotyk, kolko myszy lub klawisz przerywa ruch. */
+/* Plynne przewiniecie elementu pod naglowek, klatka po klatce, w tempie rozwijania kafla.
+   Dotyk, kolko myszy lub klawisz przerywa ruch. */
 let biezacyRuch = null;
 const przewinPodNaglowek = (element, odstep = 14, czas = 560) => {
   biezacyRuch?.();
@@ -340,11 +251,7 @@ if (finePointerGlow) {
     panel.addEventListener("pointercancel", () => clearSpotlight(panel), { passive: true });
   });
 
-  /* Przy przewijaniu swiatlo gaslo, mimo ze kursor dalej stal na kaflu -
-     wracalo dopiero po ruszeniu mysza, co dawalo efekt migotania.
-     Zamiast gasic wszystko, przeliczamy pozycje wzgledem ostatnio znanego
-     kursora: kafel pod kursorem zachowuje swiatlo we wlasciwym miejscu,
-     pozostale je traca. Wyglad swiatla sie nie zmienia. */
+  /* Przy przewijaniu przeliczamy swiatlo wzgledem ostatniej pozycji kursora (bez migotania). */
   let ostatniKursor = null;
   let odswiezanieZaplanowane = false;
 
@@ -447,14 +354,7 @@ packagesToggle?.addEventListener("click", () => {
   const open = packagesToggle.getAttribute("aria-expanded") !== "true";
   packagesToggle.disabled = true;
 
-  /* Przycisk zostaje dokladnie tam, gdzie jest.
-
-     Wczesniej przy zwijaniu strona najpierw przewijala sie na poczatek
-     pakietow, czekala 520 ms i dopiero potem zaczynala zwijac (razem
-     1,3 s), a na koniec przewijala sie jeszcze raz. Stad wrazenie
-     opoznienia i podwojnego skoku. Teraz nie przewijamy w ogole —
-     trzymamy klikniety przycisk w tym samym miejscu ekranu, wiec
-     zwijanie i rozwijanie dzieje sie od razu i pod kursorem. */
+  /* Klikniety przycisk zostaje w tym samym miejscu ekranu podczas zwijania i rozwijania. */
   trzymajWMiejscu(packagesToggle, 560);
 
   const from = packagesGrid.getBoundingClientRect().height;
@@ -480,11 +380,7 @@ packagesToggle?.addEventListener("click", () => {
     packagesGrid.style.overflow = "";
     packagesToggle.disabled = false;
 
-    /* Po rozwinieciu gora kafli potrafi zostac schowana pod naglowkiem —
-       opisy sa dlugie, wiec siatka rosnie w obie strony wzgledem widoku.
-       Podciagamy strone tak, zeby poczatek pakietow byl widoczny. Robimy
-       to tylko przy rozwijaniu i tylko wtedy, gdy gora faktycznie jest
-       ucieta, wiec nie ma zbednego ruchu. */
+    /* Po rozwinieciu podciagamy strone, jesli gora pakietow jest schowana pod naglowkiem. */
     if (open && packagesGrid.getBoundingClientRect().top < wysokoscNaglowka() + 12) {
       przewinDoElementu(packagesGrid, { plynnie: true });
     }
@@ -640,22 +536,14 @@ let sliderAnimating = false;
 let sliderDesktop = false;
 let sliderFinishTimer = 0;
 let sliderMotionId = 0;
-/* 30 px/s z minimalnym obrotem — wybor klientow 24.11 po porownaniu
-   wariantow na stronie testowej (jakubskrzypiec.github.io/karuzela-test).
-   Przy wolniejszym ruchu (14 px/s) Firefox pokazywal drganie. */
+/* 30 px/s z minimalnym obrotem (wybor klientow). */
 const sliderSpeed = 30; // px / second
 
 const originals = () => [...(track?.querySelectorAll("[data-project-card]:not([data-clone])") || [])];
 const clearClones = () => track?.querySelectorAll("[data-clone]").forEach(clone => clone.remove());
 
-/* Uwaga klientow 28.11: "Mieszkanie w kolorach nagle znika" przy lewej
-   krawedzi karuzeli. Kopie kart byly tylko ZA oryginalami, wiec petla byla
-   bezszwowa tylko od pierwszej karty w prawo: tuz przed koncem petli pod
-   lewym wygaszeniem bylo widac ostatnia karte zestawu, a po skoku na
-   poczatek w tym miejscu byl pusty margines tasmy. Teraz kopia zestawu
-   stoi tez PRZED oryginalami, a wszystkie polozenia tasmy sa przesuniete
-   o szerokosc tej kopii (sliderBase) — z obu stron zawsze sa karty.
-   sliderOffset nadal oznacza polozenie w zestawie (0 = pierwsza karta). */
+/* Kopie zestawu stoja przed i za oryginalami; polozenia tasmy sa przesuniete o szerokosc
+   kopii z przodu (sliderBase). sliderOffset = polozenie w zestawie (0 = pierwsza karta). */
 let sliderBase = 0;
 
 const setTrackPosition = (value, animate = false) => {
@@ -698,17 +586,7 @@ const normalizeSlider = () => {
   while (sliderOffset < 0) sliderOffset += sliderSetWidth;
 };
 
-/* Ciagly ruch karuzeli jako animacja przegladarki (Web Animations),
-   a nie przesuwanie w petli requestAnimationFrame.
-
-   Uwaga klientow 16.11 i 17.11: "karuzela drga / laguje". Petla w JS
-   przesuwala tasme co klatke o ok. 0,2 px; kazda zgubiona klatka glownego
-   watku (ladowanie zdjec, przewijanie) dawala szarpniecie, a proba
-   zaokraglania do pelnych pikseli zamienila plynny ruch w skoki co 1 px.
-   Animacja liniowa jest prowadzona przez karte graficzna (compositor):
-   plynna, z ulamkami piksela, niezalezna od tego, co robi skrypt strony.
-   Cala tasma (z kartami i zdjeciami) przesuwa sie jako jedna warstwa,
-   wiec zdjecia nie "plywaja" wzgledem ramek. */
+/* Ciagly ruch karuzeli jako Web Animation (prowadzony przez compositor, plynny i niezalezny od skryptu). */
 let sliderAnim = null;
 
 const startAutoplay = () => {
@@ -808,11 +686,7 @@ const nudgeSlider = direction => {
 
   normalizeSlider();
   setTrackPosition(sliderOffset);
-  /* Zmiana z kopii zestawu na odpowiadającą jej pozycję w zestawie
-     bazowym musi zostać narysowana przed rozpoczęciem kolejnego ruchu.
-     Bez tego przeglądarka scalała oba zapisy transformacji i przy szybkim
-     klikaniu animowała długą drogę wstecz — wyglądało to jak powrót
-     karuzeli do początku. */
+  /* Przejscie z kopii na pozycje bazowa musi zostac narysowane przed kolejnym ruchem. */
   void track.offsetWidth;
 
   if (direction < 0 && sliderOffset < distance) {
@@ -861,14 +735,8 @@ if ("ResizeObserver" in window && track) {
   carouselResizeObserver.observe(track);
 }
 
-/* TELEFON — karuzela projektow przesuwa sie sama (uwaga 16.11).
-   Na komputerze karuzela plynie ciagle (transform + kopie kart). Na
-   telefonie zostaje przewijanie palcem ze zatrzaskiwaniem na karcie,
-   wiec zamiast ciaglego ruchu (gryzlby sie z zatrzaskiem) co kilka sekund
-   plynnie przechodzimy do nastepnej karty, a po ostatniej wracamy do
-   pierwszej. Dotkniecie karuzeli wstrzymuje ruch na chwile, zeby nie
-   walczyc z palcem; nic sie nie dzieje, gdy karuzela jest poza ekranem,
-   karta przegladarki w tle albo otwarta galeria. */
+/* TELEFON — karuzela co kilka sekund przechodzi do nastepnej karty (na komputerze ruch ciagly).
+   Dotyk wstrzymuje ruch; nic sie nie dzieje poza ekranem, w tle lub przy otwartej galerii. */
 if (viewport && track) {
   const ODSTEP_RUCHU = 2500;
   const PAUZA_PO_DOTYKU = 6000;
@@ -884,10 +752,10 @@ if (viewport && track) {
     karta.offsetLeft + karta.offsetWidth / 2 - viewport.clientWidth / 2;
 
   window.setInterval(() => {
-    if (sliderDesktop || document.hidden || body.classList.contains("is-modal-open")) return diag(`karuzela: pomijam (desktop=${sliderDesktop} hidden=${document.hidden})`);
-    if (performance.now() < pauzaDo) return diag("karuzela: pauza po dotyku");
+    if (sliderDesktop || document.hidden || body.classList.contains("is-modal-open")) return;
+    if (performance.now() < pauzaDo) return;
     const ramka = viewport.getBoundingClientRect();
-    if (ramka.bottom < 0 || ramka.top > window.innerHeight) return diag("karuzela: poza ekranem");
+    if (ramka.bottom < 0 || ramka.top > window.innerHeight) return;
 
     const karty = originals();
     if (karty.length < 2) return;
@@ -899,17 +767,11 @@ if (viewport && track) {
     const maks = viewport.scrollWidth - viewport.clientWidth;
     const naKoncu = teraz >= maks - 4;
     const nastepna = naKoncu || biezaca >= karty.length - 1 ? 0 : biezaca + 1;
-    diag(`karuzela: ${Math.round(teraz)} -> karta ${nastepna} (${Math.round(pozycjaKarty(karty[nastepna]))}) maks=${Math.round(maks)} snap=${getComputedStyle(viewport).scrollSnapType}`);
     przesunKaruzele(Math.max(0, Math.min(maks, pozycjaKarty(karty[nastepna]))));
   }, ODSTEP_RUCHU);
 
-  /* Wlasna animacja scrollLeft zamiast scrollTo({behavior: "smooth"}).
-     Safari na iPhonie potrafi zignorowac plynne przewiniecie kontenera
-     z scroll-snap-type: x mandatory (zatrzask od razu cofa go na biezaca
-     karte) — karuzela stala w miejscu. Na czas przejscia wylaczamy wiec
-     zatrzask i sami przesuwamy scrollLeft w kazdej klatce; po dojechaniu
-     zatrzask wraca, a karta stoi juz dokladnie w punkcie zatrzasku.
-     Dotkniecie w trakcie przerywa ruch i oddaje karuzele palcowi. */
+  /* Wlasna animacja scrollLeft: Safari ignoruje plynne przewiniecie kontenera z zatrzaskiem,
+     wiec na czas ruchu zatrzask jest wylaczony. Dotyk przerywa ruch. */
   let ruchKaruzeli = 0;
   function przesunKaruzele(cel) {
     cancelAnimationFrame(ruchKaruzeli);
@@ -934,7 +796,7 @@ if (viewport && track) {
       const t = Math.min(1, (teraz - start) / czas);
       viewport.scrollLeft = od + droga * krzywa(t);
       if (t < 1) ruchKaruzeli = requestAnimationFrame(klatka);
-      else { koniec(); diag(`karuzela: koniec ruchu, scrollLeft=${Math.round(viewport.scrollLeft)} (cel ${Math.round(cel)})`); }
+      else koniec();
     };
     ruchKaruzeli = requestAnimationFrame(klatka);
   }
@@ -1007,15 +869,7 @@ const animateDetails = (item, willOpen) => {
 
   detailsAnimations.set(item, animation);
 
-  /* Bezpiecznik.
-
-     Caly stan harmonijki wisial na zdarzeniu onfinish: to ono zdejmuje
-     data-animating i domyka <details>. Jesli zdarzenie przepadnie —
-     a przepada, gdy przegladarka przestanie rysowac klatki, np. przy
-     przelaczeniu karty w trakcie animacji — atrybut zostaje na zawsze,
-     getNextDetailsState zwraca ciagle te sama wartosc i kafel przestaje
-     reagowac na klikniecia. Odtworzone w praktyce. Jesli animacja nie
-     zamknie sie w swoim czasie, domykamy stan recznie. */
+  /* Bezpiecznik: jesli onfinish nie przyjdzie (np. karta w tle), domykamy stan recznie. */
   let bezpiecznik = 0;
 
   const finish = () => {
@@ -1074,31 +928,7 @@ faqItems.forEach(item => {
 
   summary.addEventListener("click", event => {
     event.preventDefault();
-    /* Celowo BEZ trzymajWMiejscu — usuniete 25.09, znalezione przez
-       dokladny pomiar na zywej stronie po zgloszeniu klienta.
-
-       trzymajWMiejscu SAM W SOBIE dziala poprawnie: mierzy pozycje
-       klikni etego elementu i koryguje scroll, zeby zostal w miejscu.
-       Problem jest w tym UKLADZIE — tutaj i w sekcji procesu WIDOCZNYCH
-       jest NA RAZ WIELE pytan/kafli (nie jeden przycisk sterujacy wszystkim
-       jak w pakietach). Kompensacja "podaza" za KLIKNIETYM elementem, ale
-       scroll to zmiana GLOBALNA — przesuwa WSZYSTKO na ekranie, WLACZNIE
-       Z INNYMI, NIEKLIKNIETYMI pytaniami/kaflami, ktore same w sobie NIE
-       zmienily pozycji w dokumencie. Przy klikaniu PO KOLEI (np. z gory
-       na dol) kazde kolejne domkniecie sasiada NAD kliknietym elementem
-       przesuwa kompensacje w TA SAMA strone, wiec sie KUMULUJE.
-
-       Zmierzone na zywej stronie (sekcja procesu, sekwencja klikniec
-       0,1,2,3,4,5 z gory na dol): scroll dryfowal do -1450 px, a klikniety
-       na koncu kafel byl calkowicie poza ekranem — dokladnie "scrolluje
-       strone do gory a nie pokazuje tego kafla" z uwagi klienta.
-
-       Bez kompensacji, klikniety element MOZE przesunac sie na ekranie
-       o wysokosc sasiada, ktory sie domyka (zwykle 100-350 px) — to jest
-       normalne, przewidywalne zachowanie kazdego akordeonu (Bootstrap,
-       Material UI, itd. dzialaja dokladnie tak). To duzo mniejszy
-       i bardziej przewidywalny ruch niz kilkuset-pikselowy dryf calej
-       strony. */
+    /* Celowo bez trzymajWMiejscu: przy wielu otwartych kaflach kompensacja sie kumulowala. */
     const willOpen = getNextDetailsState(item);
     const otwarteInne = faqItems.filter(other =>
       other !== item && (other.open || detailsTargetOpen.get(other) === true));
@@ -1142,13 +972,8 @@ document.querySelectorAll(".extra-service").forEach(item => {
   });
 });
 
-/* DODATKOWE USLUGI — otwarte kafle w tym samym rzedzie maja rowna wysokosc
-   (uwaga 17.11: "wyrownaj te kafelki"). Przez CSS (align-self: stretch)
-   sie nie da: rozwijany <details> z overflow: hidden zle podaje siatce
-   swoja wysokosc i tekst byl obcinany (rzad 128 px przy tresci 209 px).
-   Po kazdym otwarciu/zamknieciu (gdy zadna animacja juz nie trwa) mierzymy
-   naturalna wysokosc otwartych kafli w rzedzie i ustawiamy obu wyzsza.
-   Zamkniete kafle zostaja niskie. Na telefonie (jedna kolumna) nic. */
+/* DODATKOWE USLUGI — otwarte kafle w tym samym rzedzie dostaja rowna wysokosc (mierzona z tresci).
+   Na telefonie (jedna kolumna) nic. */
 const uslugi = [...document.querySelectorAll(".offer-extra__list .extra-service")];
 if (uslugi.length) {
   const wyrownajUslugi = () => {
@@ -1216,12 +1041,7 @@ const protectPolishTypography = node => {
   while (walker.nextNode()) textNodes.push(walker.currentNode);
 
   textNodes.forEach(textNode => {
-    /* Tylko samodzielne jednoliterowe slowa ("a", "i", "w", "z"...).
-       Wczesniej bylo \b([aiouwz])\s+ \u2014 w JS \b nie zna polskich liter, wiec
-       koncowka "a" po "\u0142" ("przysz\u0142a", "odzwierciedla\u0142a") tez byla brana
-       za spojnik i sklejana z nastepnym slowem. Powstawaly dlugie,
-       nierozerwalne bloki, a linia przed nimi rozciagala sie przy
-       justowaniu ("jak      najlepiej" w Konsultacji, uwaga 16.11). */
+    /* Tylko samodzielne jednoliterowe slowa (\b w JS nie zna polskich liter). */
     textNode.nodeValue = textNode.nodeValue.replace(/(^|[\s\u00A0(\u201E"\u00AB])([aiouwz])\s+/gi, "$1$2\u00A0");
   });
 
@@ -1243,21 +1063,9 @@ window.dzielenieWyrazowPL?.(".about__copy .rich-copy p");
    kolumna rozpychala odstepy (uwaga 16.11: "jak      najlepiej"). */
 window.dzielenieWyrazowPL?.(".packages .package-card__body > p");
 
-/* O NAS i PAKIETY — najwyzej 2 przeniesienia wyrazow na akapit (uwaga Oliwii
-   16.11: "tekst jest zbyt pociety pauzami, dwie na akapit moga sie pojawic"),
-   bez dzielenia ostatniego slowa akapitu (na koncu zostawal samotny
-   kawalek wyrazu) — i przy tym jak najmniejsze dziury miedzy slowami.
-
-   Przegladarka sama wybiera, gdzie przelamac wiersz, i nie zna limitu.
-   Pierwsza wersja zostawiala po prostu 2 PIERWSZE przeniesienia w akapicie;
-   pomiar na podgladzie pokazal dziury do 128 px (normalna spacja 4,7 px),
-   bo przeniesienia "zuzywaly sie" tam, gdzie nie byly potrzebne.
-
-   Teraz odwrotnie: zaczynamy od tekstu BEZ dzielenia i w kazdej rundzie
-   sprawdzamy kazde slowo, ktore da sie podzielic — zostaje to, ktore
-   najbardziej zmniejsza najwieksza dziure w akapicie. Najwyzej 2
-   przeniesienia na akapit (opisy pakietow: 4, patrz limitPrzeniesien). Przy zmianie szerokosci liczymy od
-   nowa, bo inna szerokosc = inne lamanie. */
+/* O NAS i PAKIETY — najwyzej 2 przeniesienia wyrazow na akapit (opisy pakietow: limitPrzeniesien),
+   bez dzielenia ostatniego slowa; w kazdej rundzie wybieramy podzial, ktory najbardziej zmniejsza
+   najwieksza dziure miedzy slowami. Przy zmianie szerokosci liczymy od nowa. */
 const MIEKKI_LACZNIK = "­";
 const MAKS_PRZENIESIEN = 2;
 const akapityDoDzielenia = [...document.querySelectorAll(".about__copy .rich-copy p, .packages .package-card__body > p")];
@@ -1483,12 +1291,8 @@ processItems.forEach((item, index) => {
     };
 
     if (willOpen) {
-      /* Inne etapy zwijamy od razu (bez animacji, klasa .bez-animacji
-         wylacza transition w CSS), a klikniety zostaje w miejscu — nic nad
-         nim sie juz nie rusza. Potem rozwija sie z animacja, a strona w tym
-         samym tempie dojezdza tak, zeby etap stal pod naglowkiem i dalo sie
-         go od razu czytac (uwagi 17.11: komputer "gwaltownie przewija",
-         telefon "idzie w dol i skacze do gory" — wczesniej dwa osobne ruchy). */
+      /* Inne etapy zwijamy od razu (.bez-animacji), klikniety rozwija sie, a strona w tym samym
+         tempie dojezdza tak, zeby stal pod naglowkiem. */
       const lista = item.parentElement;
       zmienBezPrzesuniecia(button, () => {
         lista.classList.add("bez-animacji");
@@ -1608,24 +1412,13 @@ document.querySelectorAll(".consent").forEach(etykieta => {
   let dotyk = false;
   etykieta.addEventListener("pointerdown", () => { dotyk = true; }, { passive: true });
   etykieta.addEventListener("touchstart", () => { dotyk = true; }, { passive: true });
-  ["touchstart", "pointerdown", "click"].forEach(z => etykieta.addEventListener(z, () => diag(`zgoda: ${z} scrollY=${Math.round(scrollY)}`), { passive: true }));
-  ["focus", "blur"].forEach(z => pole.addEventListener(z, () => diag(`zgoda: pole ${z} vv=${Math.round(window.visualViewport?.height || 0)}`)));
   pole.addEventListener("change", () => {
     if (dotyk) pole.blur();
     dotyk = false;
   });
 });
 
-/* Wysylka bez opuszczania strony.
-
-   Zwykly POST szedl na formsubmit.co, ktory po przetworzeniu przerzucal
-   uzytkownika z powrotem na kontakt.html?wyslano=1 — czyli wyjscie ze
-   strony, mrugniecie i przeladowanie. FormSubmit ma koncowke /ajax/,
-   ktora zwraca JSON zamiast przekierowania, wiec podziekowanie pokazujemy
-   w miejscu formularza.
-
-   Zwykla wysylka zostaje jako zapas: jesli skrypt sie nie wykona albo
-   fetch padnie, formularz dziala po staremu. */
+/* Wysylka bez opuszczania strony (FormSubmit /ajax/). Zwykla wysylka zostaje jako zapas. */
 document.querySelectorAll(".contact-form").forEach(formularz => {
   const przycisk = formularz.querySelector("[type='submit']");
 
@@ -1653,11 +1446,7 @@ document.querySelectorAll(".contact-form").forEach(formularz => {
     formularz.querySelector("[data-blad-wysylki]")?.remove();
     formularz.querySelector("[data-wysylanie-info]")?.remove();
 
-    /* Uwaga klientow 26.11: "bardzo dlugo czeka sie na komunikat po
-       kliknieciu wyslij, wyglada jakby formularz nie dzialal". FormSubmit
-       odpowiada dopiero po wyslaniu maila (czesto kilka-kilkanascie
-       sekund). Od razu pokazujemy "Wysylanie...", po 6 s informacje, ze
-       trwa to dluzej, a po 30 s bez odpowiedzi - komunikat bledu. */
+    /* Od razu "Wysylanie...", po 6 s informacja, ze trwa to dluzej, po 30 s komunikat bledu. */
     const tekstPrzycisku = przycisk ? przycisk.textContent : "";
     if (przycisk) {
       przycisk.disabled = true;
@@ -1712,37 +1501,8 @@ document.querySelector("[data-pdf-preview]")?.addEventListener("click", event =>
 
 
 
-/* =============================================================
-   OFERTA — rozwijanie opisu pakietu (trzecia wersja)
-
-   Zalozenia:
-   - animacja ma byc subtelna,
-   - nic sie nie ma "urywac" ani skakac,
-   - jesli ktos przewinal sie nizej (np. po tabeli), klikniecie
-     "Rozwin opis" ma go cofnac do gory, do opisu.
-
-   Dlaczego jeszcze raz inaczej:
-   Druga wersja probowala animowac wysokosc czystym CSS-em przez trick
-   grid-template-rows: 0fr -> 1fr. Sam pomysl byl dobry (przegladarka
-   animuje to na wlasnym watku, niezaleznie od JS), ale trafilismy na
-   pulapke specyfikacji Grid: z minmax(0, Nfr) w kontenerze o
-   niezdefiniowanej wysokosci "fr" nie rozwija sie do tresci, tylko
-   zostaje na minimum. Bez minmax odwrotnie — panel byl zawsze wysoki na
-   jedna linie tekstu, nawet zamkniety. Zmierzone empirycznie oba warianty,
-   zaden nie dawal poprawnego wyniku dla obu stanow naraz.
-
-   Teraz: JS mierzy realna wysokosc tresci (inner.scrollHeight) i ustawia
-   ja jako docelowa wartosc "height" w pikselach — sama animacja to zwykly
-   CSS transition (w oferta.css), a nie petla klatek w JS. To jest dokladnie
-   ten sam mechanizm co harmonijki FAQ i uslug dodatkowych w tym serwisie,
-   tylko bez <details> (tutaj to zwykle diwy sterowane klasa .is-open).
-
-   Przewijanie strony jest calkowicie osobne: natywne
-   window.scrollTo({behavior:"smooth"}), ktore samo jest sterowane przez
-   przegladarke, a nie przez nasz JS w petli — dzieki temu nie zalezy od
-   tego, czy JS akurat dostaje czas procesora, i nie da sie go "rozjechac"
-   z animacja wysokosci, bo obie sa niezalezne od siebie i zadna nie steruje
-   tym samym w kazdej klatce. */
+/* OFERTA — rozwijanie opisu pakietu: JS mierzy wysokosc tresci, animacje robi transition w oferta.css,
+   przewijanie strony jest osobne (natywne scrollTo smooth). */
 const packToggles = [...document.querySelectorAll("[data-pack-toggle]")];
 const packPanels = [...document.querySelectorAll("[data-pack-panel]")];
 
@@ -1759,13 +1519,7 @@ if (packToggles.length && packPanels.length) {
   const domknijPanel = (panel, otwarty) => {
     window.clearTimeout(bezpieczniki.get(panel));
     bezpieczniki.delete(panel);
-    /* Jawne przerwanie animowanej transition, nie tylko ustawienie
-       docelowej wartosci. Zwykle transitionend przychodzi sam i to
-       wystarcza, ale gdyby z jakiegos powodu nie przyszedl (a bezpiecznik
-       ponizej go zastepuje), sama zmiana wartosci CSS nie musi przerwac
-       JUZ trwajacej animacji do tej samej wartosci — bez jawnego
-       "transition: none" na chwile stan potrafi zostac zamrozony
-       w polowie zamiast doskoczyc do konca. */
+    /* Jawne przerwanie trwajacej transition, zeby stan nie zostal zamrozony w polowie. */
     panel.style.transition = "none";
     panel.style.height = otwarty ? "auto" : "0px";
     panel.getBoundingClientRect();
@@ -1790,12 +1544,7 @@ if (packToggles.length && packPanels.length) {
     panel.style.height = `${startowa}px`;
     panel.getBoundingClientRect(); /* wymuszenie przeliczenia stylu */
 
-    /* Mierzymy caly panel, a nie samo scrollHeight jego tresci.
-       inner.scrollHeight pomija obramowanie i margin-bottom dymka, przez co
-       animacja konczyla sie ok. 28 px za wysoko. Przelaczenie na "auto" po
-       transitionend dodawalo te brakujace piksele naraz i dolna krawedz
-       wykonywala widoczny skok. panel.scrollHeight uwzglednia caly zajety
-       obszar, rowniez gdy panel jest aktualnie zwiniety do 0 px. */
+    /* Mierzymy caly panel (z obramowaniem i marginesem dymka), zeby koniec animacji nie skakal. */
     const docelowa = otwarty ? panel.scrollHeight : 0;
     panel.style.height = `${docelowa}px`;
 
@@ -1830,11 +1579,7 @@ if (packToggles.length && packPanels.length) {
         if (maBycOtwarty !== bylOtwarty) ustawWysokosc(panel, maBycOtwarty);
       });
 
-      /* Przewijamy tylko przy otwieraniu i tylko wtedy, gdy trzeba.
-
-         Gorna krawedz kontenera paneli nie zmienia polozenia w trakcie
-         rozwijania (panel rosnie w dol, w strone tabeli), wiec cel liczymy
-         raz, od razu po klikniiu — nie trzeba czekac na koniec niczego. */
+      /* Przewijamy tylko przy otwieraniu i tylko gdy trzeba; cel liczony raz. */
       if (!otwieramy) return;
 
       const odniesienie = kontenerPaneli || packPanels[0];
@@ -1873,14 +1618,7 @@ if (packToggles.length && packPanels.length) {
    miedzy kolumny; dawalo to rowna wysokosc, ale zostawialo na dole lewej
    kolumny pojedyncza wiszaca linie. Kod zostal usuniety zamiast rozbudowany. */
 
-/* PAKIETY — "Otrzymujesz" na jednej linii we wszystkich kaflach
-   (uwaga klienta nr 3, 22.09: "Wyrownaj rowniez linie Otrzymujesz:
-   zeby lecialy od jednego poziomu").
-
-   Opisy pakietow maja rozna dlugosc, wiec naglowek pod nimi startowal
-   w kazdym kaflu na innej wysokosci. Wszystkie cztery kafle otwieraja
-   sie jednym przyciskiem, wiec wystarczy zrownac wysokosc samych opisow
-   do najwyzszego. Liczone z tresci, nie na sztywno. */
+/* PAKIETY — naglowki "Otrzymujesz" na jednej wysokosci: opisy wyrownane do najwyzszego. */
 const siatkaPakietow = document.querySelector(".packages__grid");
 
 if (siatkaPakietow) {
@@ -1937,22 +1675,8 @@ if (siatkaPakietow) {
 }
 
 
-/* =============================================================
-   OFERTA NA TELEFONIE — pakiety jako zakladki zamiast tabeli
-   (uwaga klienta 12.11: "tabela z pakietami nie jest dostosowana do
-   wersji mobilnej, obecna wersja jest niefunkcjonalna dla uzytkownika,
-   ktory nie mial wczesniej z nami stycznosci").
-
-   Na telefonie tabela rozpadala sie na osobne kafle "Rzut ukladu
-   funkcjonalnego: Pakiet 1 ✓, Pakiet 2 ✓, Pakiet 3 ✓" — kilkanascie
-   identycznych kafli, z ktorych nie dalo sie odczytac, czym rozni sie
-   jeden pakiet od drugiego. Teraz uzytkownik wybiera pakiet i widzi jego
-   opis oraz pelna liste: co jest w pakiecie, a co nie.
-
-   Widok budujemy z tej samej tabeli, wiec tresc jest w jednym miejscu —
-   zmiana w tabeli (oferta.html) od razu zmienia tez wersje na telefon.
-   Na komputerze nic sie nie zmienia: ten widok jest tam ukryty w CSS.
-   ============================================================= */
+/* OFERTA NA TELEFONIE — pakiety jako zakladki, budowane z tej samej tabeli (tresc w jednym miejscu).
+   Na komputerze ten widok jest ukryty w CSS. */
 const tabelaOferty = document.querySelector(".offer-matrix__table");
 
 if (tabelaOferty) {
@@ -2134,12 +1858,7 @@ if (tabelaOferty) {
   }
 }
 
-/* TELEFON — X zamykajacy galerie projektu zawsze w prawym gornym rogu
-   karty (uwaga 24.11). Przycisk lezy na zaciemnionym tle okna, a karta
-   jest wysrodkowana w pionie, wiec jej gorna krawedz zalezy od projektu
-   i wysokosci ekranu — staly odstep od krawedzi ekranu nie trafial w rog.
-   Tu polozenie liczymy od karty: 12 px od jej gornej i prawej krawedzi.
-   Tylko do 820 px szerokosci; na komputerze bez zmian. */
+/* TELEFON — X galerii 12 px od prawego gornego rogu karty (do 820 px szerokosci). */
 {
   const zamknijGalerie = modal?.querySelector(".modal__close");
   const kartaGalerii = modal?.querySelector(".modal__inner");
@@ -2162,13 +1881,8 @@ if (tabelaOferty) {
   }
 }
 
-/* O NAS — linijki jak we wzorze klientow (25.11). Na komputerze kazda
-   linijka ze wzoru to osobny wiersz (span.wiersz, CSS 1b). Tu dobieramy
-   rozmiar czcionki tak, zeby najdluzsza linijka zmiescila sie w kolumnie
-   (bez tego slowa przeskakiwalyby do nastepnego wiersza). Najwyzej 17 px
-   (rozmiar tekstu na stronie); gdyby trzeba bylo zejsc ponizej 13 px
-   (bardzo waskie okno komputera), tekst plynie normalnie (klasa plynny).
-   Na telefonie bez zmian — jedna kolumna, tekst plynie. */
+/* O NAS — na komputerze kazda linijka to span.wiersz; dobieramy rozmiar czcionki (maks. 17 px),
+   zeby najdluzsza sie miescila. Ponizej 13 px tekst plynie normalnie (klasa plynny). */
 {
   const onasTekst = document.querySelector(".about__copy .rich-copy");
   const onasWiersze = onasTekst ? [...onasTekst.querySelectorAll(".wiersz")] : [];
