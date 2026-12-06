@@ -448,6 +448,7 @@ modalThumbs?.addEventListener("wheel", event => {
 
 const openModal = card => {
   if (!modal || !card || !modalImage || !modalTitle || !modalThumbs) return;
+  window.topSledz?.("otwarcie_projektu", { projekt: card.dataset.title || "" });
   lastFocus = document.activeElement;
   const gallery = (card.dataset.gallery || card.dataset.image || "")
     .split(",")
@@ -1483,6 +1484,7 @@ document.querySelectorAll(".contact-form").forEach(formularz => {
       });
       if (!odpowiedz.ok) throw new Error(odpowiedz.status);
       przywroc();
+      window.topSledz?.("wyslanie_formularza", { strona: location.pathname });
       pokazPodziekowanie();
     } catch (_) {
       przywroc();
